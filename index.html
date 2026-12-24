@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خصومات المخازن</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خصومات المخازن">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#14231f;--mut:#5f6f6a;--line:#d5dedb;--acc:#0f6b4f;--accbg:#dff0e8;--amb:#9a6700;--ambbg:#fff1cc;--sel:#14231f;--selt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1816;--card:#16231f;--ink:#e8f0ed;--mut:#93a49e;--line:#26372f;--acc:#5fd0a3;--accbg:#143a2c;--amb:#f0c050;--ambbg:#3a2e0c;--sel:#e8f0ed;--selt:#0e1816}}
+:root[data-theme="dark"]{--bg:#0e1816;--card:#16231f;--ink:#e8f0ed;--mut:#93a49e;--line:#26372f;--acc:#5fd0a3;--accbg:#143a2c;--amb:#f0c050;--ambbg:#3a2e0c;--sel:#e8f0ed;--selt:#0e1816}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font-size:19px;font-weight:800;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fz{display:flex;align-items:center;gap:4px}
+.fz button{width:36px;height:32px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:800}
+.fz button:disabled{opacity:.35}
+.fz span{min-width:40px;text-align:center;font-size:12px;color:var(--mut)}
+.fz button.w{width:auto;padding:0 9px;font-size:13px;font-weight:600;margin-inline-end:6px}
+.near .nm{flex:0 1 auto}
+.near .row{justify-content:flex-start}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips button{flex:none;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:inherit;font-size:14px}
+.chips button.on{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.ixr{display:flex;gap:6px;margin-bottom:6px}
+.ixr button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600}
+.ixr #pv,.ixr #nx{flex:none;width:42px;font-size:20px;line-height:1}
+.ixr #ix{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;min-width:0}
+.ixr #cs{color:var(--acc);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ixs{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#ixs[hidden]{display:none}
+#ixb{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#ixp{position:relative;width:100%;max-width:640px;max-height:82%;display:flex;flex-direction:column;background:var(--bg);border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+#ixp .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#ixp h2{font-size:17px;font-weight:800;margin:0}
+#ixc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:36px;height:32px;font:inherit;font-weight:800}
+#ixl{overflow-y:auto;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ixl button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:14px;font-weight:600;text-align:start}
+#ixl button small{font-size:12px;font-weight:400;color:var(--mut)}
+#ixl button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#ixl button.on small{color:var(--bg)}
+#ixl .empty{grid-column:1/-1}
+main{padding:10px 14px 40px;max-width:640px;margin:auto}
+.opt{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin:2px 0 10px}
+.opt label{display:flex;gap:6px;align-items:center}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px}
+.nm{flex:1;font-weight:600;overflow-wrap:anywhere}
+.pr{font-size:13px;color:var(--mut)}
+.dc{font-size:30px;font-weight:800;color:var(--acc);line-height:1;text-align:center;min-width:64px}
+.dc small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.bd{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:4px;background:var(--accbg);color:var(--acc)}
+.bd.n{background:var(--ambbg);color:var(--amb)}
+.more{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:14px}
+.more div{display:flex;justify-content:space-between;padding:2px 0}
+.more b{color:var(--acc)}
+.btn{display:block;width:100%;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--mut)}
+.src span{flex:1 0 100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src button{flex:1;padding:5px 6px;border:1px solid var(--acc);background:var(--accbg);color:var(--acc);border-radius:8px;font:inherit;font-size:13px;font-weight:600}
+.src button.g{border-color:var(--line);background:var(--card);color:var(--mut)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.note.err{border-color:var(--amb);background:var(--ambbg);color:var(--amb)}
+.note p{margin:0 0 4px}
+.cnt{font-size:13px;color:var(--mut);margin:0 0 8px}
+.src{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>خصومات المخازن</h1><div class="fz"><button id="dp" class="w">الخصم: قريب</button><button id="fm" aria-label="تصغير">أ−</button><span id="fl">100%</span><button id="fp" aria-label="تكبير">أ+</button></div></div>
+<div class="src"><span id="srcl"></span><button id="rs" class="g" hidden>مسح البيانات</button><button id="ex">تحويل إلى Excel</button><button id="fb">فلترة</button><button id="fc" class="g" hidden></button><input type="file" id="ff" multiple hidden><button id="ad">إضافة شيت</button><button id="up">تغيير الملف</button><input type="file" id="fi" hidden><input type="file" id="fa" multiple hidden></div>
+<div class="tabs"><button id="t1" class="on">أفضل أصناف المخزن</button><button id="t2">بحث عن صنف</button></div>
+<div id="p1"><div class="ixr"><button id="pv" aria-label="المخزن السابق">›</button><button id="ix"><span>☰ فهرس المخازن</span><span id="cs"></span></button><button id="nx" aria-label="المخزن التالي">‹</button></div><div class="chips" id="chips"></div><input type="search" id="q1" placeholder="بحث داخل المخزن"></div>
+<div id="p2" hidden><input type="search" id="q2" placeholder="اكتب 3 حروف من اسم الصنف"></div>
+</header>
+<main>
+<div id="note"></div>
+<div id="p1m"><div class="opt"><label><input type="checkbox" id="uq" checked> أظهر الأصناف غير الموجودة في مخازن أخرى</label></div><p class="cnt" id="c1"></p><div id="l1"></div></div>
+<div id="p2m" hidden><p class="cnt" id="c2"></p><div id="l2"><div class="empty">اكتب 3 حروف على الأقل لتظهر خصومات الصنف في كل المخازن.</div></div></div>
+</main>
+<div id="ixs" hidden><div id="ixb"></div><div id="ixp"><div class="hd"><h2>فهرس المخازن</h2><button id="ixc" aria-label="إغلاق">✕</button></div><input type="search" id="ixq" placeholder="ابحث عن مخزن"><div id="ixl"></div></div></div>
+<script>
+const BASE={};let DATA=BASE;const EMP='<div class="empty">لا توجد بيانات. اضغط «تغيير الملف» لرفع ملف Excel فيه شيت لكل مخزن.</div>';
+const rep=[["أ","ا"],["إ","ا"],["آ","ا"],["ٱ","ا"],["ة","ه"],["ى","ي"],["ؤ","و"],["ئ","ي"],["ـ",""]];
+const norm=s=>{s=s.toLowerCase();for(const[a,b]of rep)s=s.split(a).join(b);return s.replace(/\s+/g,"")};
+let idx,stores,cur,shown=100,open1=null,cache={};
+const ck=s=>norm(s).replace(/[^0-9a-z\u0621-\u064a]/g,""),dg=s=>s.replace(/\D/g,""),tol=c=>c.length<5?0:Math.min(3,Math.max(1,Math.round(c.length*0.12)));
+function lev(a,b,mx){const la=a.length,lb=b.length;if(Math.abs(la-lb)>mx)return mx+1;let p=[];for(let j=0;j<=lb;j++)p[j]=j;for(let i=1;i<=la;i++){const c=[i];let mn=i;for(let j=1;j<=lb;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c[j]=v;if(v<mn)mn=v}if(mn>mx)return mx+1;p=c}return p[lb]}
+const vn=(y,e)=>y[2]&&y[2]!==e.n?` <em style="font-style:normal;color:var(--mut);font-size:12px">(${esc(y[2])})</em>`:"";
+const XK="disc_filter_v2";let EXC=new Set(),REM={},DEL=0;
+try{EXC=new Set(JSON.parse(localStorage.getItem(XK))||[])}catch(e){}
+const fk=s=>norm(String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632)).replace(/(\d)[.,٫](\d)/g,"$1d$2").replace(/[^0-9a-z\u0621-\u064a]/g,"");
+/*M*/const FORM={};"tab:قرص اقراص ق tab tabs tablet tablets|cap:كبسول كبسوله كبسولات كبس cap caps capsule capsules|syr:شراب syrup syr|susp:معلق susp suspension|amp:امبول امبولات امبوله حقن حقنه amp amps ampoule|vial:فيال vial|cream:كريم cream|oint:مرهم oint ointment|gel:جل gel|drop:نقط نقطه قطره drop drops|spray:بخاخ سبراي spray|supp:لبوس اقماع supp|sach:اكياس كيس sachet sachets|eff:فوار eff|lot:لوشن lotion".split("|").forEach(g=>{const[k,v]=g.split(":");v.split(" ").forEach(w=>FORM[w]=k)});
+const NOISE=new Set("مجم مج ملجم مغ جم جرام مل ملي mg gm g ml mcg ميكرو سعر جديد قديم س ج ع شريط شرائط علبه عبوه new old".split(" "));
+function parts(s){const t=String(s).toLowerCase().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[\u064b-\u065f\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(\d)[,٫](\d)/g,"$1.$2").match(/\d+(?:\.\d+)?|[a-z\u0621-\u064a]+/g)||[];
+ const w=[],n=new Set(),f=new Set();for(const x of t){if(/\d/.test(x))n.add(+x);else if(FORM[x])f.add(FORM[x]);else if(!NOISE.has(x))w.push(x.length>4?x.replace(/^ال/,""):x)}
+ return{w,n:[...n],f:[...f],j:w.join(""),o:[...w].sort().join("")}}
+function near(a,b){const L=Math.max(a.length,b.length),k=L>=14?3:L>=9?2:L>=5?1:0;if(a===b)return true;if(!k||Math.abs(a.length-b.length)>k)return false;
+ let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]<=k}
+const word=(a,b)=>near(a,b)||(Math.min(a.length,b.length)>=4&&Math.abs(a.length-b.length)<=3&&(a.startsWith(b)||b.startsWith(a)));
+function same(a,b){if(!a.j||!b.j)return false;
+ if(!!a.n.length!==!!b.n.length)return false;const[s,l]=a.n.length<b.n.length?[a.n,b.n]:[b.n,a.n];if(!s.every(x=>l.includes(x)))return false;
+ if(a.f.length&&b.f.length&&!a.f.some(x=>b.f.includes(x)))return false;
+ if(near(a.j,b.j)||near(a.o,b.o))return true;
+ if(a.w.length!==b.w.length)return false;const rest=[...b.w];return a.w.every(x=>{const i=rest.findIndex(y=>word(x,y));if(i<0)return false;rest.splice(i,1);return true})}
+let LIST=null,MEMO=new Map();
+function hit(name){if(!EXC.size)return false;if(!LIST){LIST=[...EXC].map(parts);MEMO=new Map()}
+ let v=MEMO.get(name);if(v===undefined){const a=parts(name);v=LIST.some(b=>same(a,b));MEMO.set(name,v)}return v}/*E*/
+let GONE=new Set();
+function build(d){REM={};DEL=0;GONE=new Set();LIST=null;DATA=d;idx=new Map();stores=Object.keys(d);const byP=new Map();
+for(const s of stores)for(const[n,p,dd]of d[s]){let m=byP.get(p);if(!m)byP.set(p,m=new Map());const c=ck(n),key=s+"|"+c,o=m.get(key);if(!o||dd>o.dd)m.set(key,{s,n,dd,c,g:norm(n)})}
+let id=0;
+for(const[p,m]of byP){const gs=[];
+ for(const it of m.values()){const di=dg(it.c);let best=null,bd=99;
+  for(const g of gs){if(g.di!==di||g.st.has(it.s))continue;let mm=99;for(const x of g.m){const t=tol(x.c.length>it.c.length?x.c:it.c),q=lev(x.c,it.c,t);if(q<=t&&q<mm)mm=q}if(mm<bd){bd=mm;best=g}}
+  if(best){best.m.push(it);best.st.add(it.s)}else gs.push({di,m:[it],st:new Set([it.s])})}
+ for(const g of gs){if(g.m.some(x=>hit(x.n))){for(const x of g.m){REM[x.s]=(REM[x.s]||0)+1;DEL++;GONE.add(x.n)}continue}const f=g.m[0],e={id:++id,n:f.n,p,k:f.g,ks:[...new Set(g.m.map(x=>x.g))],v:g.m.map(x=>[x.s,x.dd,x.n])};idx.set(e.id,e)}}
+cache={};cur=stores[0];shown=100;open1=null}
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt=x=>Number.isInteger(x)?x:x.toFixed(1).replace(/\.0$/,"");
+function chips(){$("chips").innerHTML=stores.map(s=>`<button data-s="${esc(s)}" class="${s===cur?"on":""}">${esc(s)}</button>`).join("");const cs=$("cs");if(cs)cs.textContent=cur||""}
+function rows(s){const out=[];for(const e of idx.values()){const me=e.v.find(x=>x[0]===s);if(!me)continue;const o=e.v.filter(x=>x[0]!==s);
+ if(!o.length){out.push({e,d:me[1],u:1,o});continue}const b=Math.max(...o.map(x=>x[1]));if(me[1]>=b)out.push({e,d:me[1],diff:me[1]-b,best:b,o})}
+ out.sort((a,b)=>(a.u||0)-(b.u||0)||(b.diff||0)-(a.diff||0)||b.d-a.d);return out}
+function render1(){if(!stores.length){$("c1").textContent="";$("l1").innerHTML=EMP;return}const q=norm($("q1").value),uq=$("uq").checked;cache[cur]=cache[cur]||rows(cur);
+ let r=cache[cur].filter(x=>(uq||!x.u)&&(!q||x.e.ks.some(k=>k.includes(q))));$("c1").textContent=r.length+" صنف";
+ const html=r.slice(0,shown).map((x,i)=>{const bd=x.u?`<span class="bd n">غير موجود في مخازن أخرى</span>`:`<span class="bd">${x.diff>0?"أعلى بـ "+fmt(x.diff)+"%":"يساوي أعلى خصم"}</span>`;
+  const m=open1===""+x.e.id&&!x.u?`<div class="more">${x.o.slice().sort((a,b)=>b[1]-a[1]).map(y=>`<div><span>${esc(y[0])}${vn(y,x.e)}</span><b>${fmt(y[1])}%</b></div>`).join("")}</div>`:"";
+  return `<div class="it" data-k="${x.e.id}"><div class="row"><div class="nm">${esc(x.e.n)}<div class="pr">السعر ${fmt(x.e.p)}</div>${bd}</div><div class="dc">${fmt(x.d)}%<small>خصم</small></div></div>${m}</div>`}).join("");
+ $("l1").innerHTML=(html||`<div class="empty">لا توجد نتائج.</div>`)+(r.length>shown?`<button class="btn" id="mr">عرض المزيد</button>`:"")}
+function render2(){if(!stores.length){$("c2").textContent="";$("l2").innerHTML=EMP;return}const q=norm($("q2").value);if(q.length<3){$("c2").textContent="";$("l2").innerHTML=`<div class="empty">اكتب 3 حروف على الأقل لتظهر خصومات الصنف في كل المخازن.</div>`;return}
+ const r=[];for(const e of idx.values())if(e.ks.some(k=>k.includes(q)))r.push(e);r.sort((a,b)=>a.n.localeCompare(b.n,"ar"));
+ $("c2").textContent=r.length+" صنف"+(r.length>60?" (أول 60 فقط، زوّد الحروف)":"");
+ $("l2").innerHTML=r.slice(0,60).map(e=>{const v=e.v.slice().sort((a,b)=>b[1]-a[1]);return `<div class="it"><div class="row"><div class="nm">${esc(e.n)}<div class="pr">السعر ${fmt(e.p)}</div></div><div class="dc">${fmt(v[0][1])}%<small>${esc(v[0][0])}${vn(v[0],e)}</small></div></div>${v.length>1?`<div class="more">${v.slice(1).map(y=>`<div><span>${esc(y[0])}${vn(y,e)}</span><b>${fmt(y[1])}%</b></div>`).join("")}</div>`:""}</div>`}).join("")||`<div class="empty">لا توجد نتائج. جرّب حروفًا أخرى.</div>`}
+function tab(n){$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2);for(const id of["p1","p1m"])$(id).hidden=n!=1;for(const id of["p2","p2m"])$(id).hidden=n!=2}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+$("chips").onclick=e=>{const s=e.target.dataset.s;if(!s)return;cur=s;shown=100;open1=null;chips();render1();scrollTo(0,0)};
+$("q1").oninput=()=>{shown=100;render1()};$("uq").onchange=()=>{shown=100;render1()};$("q2").oninput=render2;
+$("l1").onclick=e=>{if(e.target.id==="mr"){shown+=100;render1();return}const c=e.target.closest(".it");if(c){open1=open1===c.dataset.k?null:c.dataset.k;const y=scrollY;render1();scrollTo(0,y)}};
+const SK="disc_data_v1";
+const numOf=v=>typeof v==="number"?v:(typeof v==="string"&&v.trim()!==""&&!isNaN(Number(v))?Number(v):null);
+function hmap(row){let n=-1,p=-1,d=-1;for(let i=0;i<row.length;i++){if(typeof row[i]!=="string")continue;const h=row[i].replace(/\u0640/g,"").trim().toLowerCase();if(!h)continue;
+ if(/مخزن/.test(h))return null;if(/كود|رقم|code|(^|[^a-z])id$/.test(h))continue;
+ if(/سعر|price/.test(h)){if(p<0)p=i}else if(/خصم|discount|جمل|مرجح|القائمة|القائمه|شركات|^a$/.test(h)){if(d<0)d=i}else if(/صنف|منتج|اسم|name/.test(h)){if(n<0)n=i}}
+ return n>=0&&p>=0&&d>=0?{n,p,d}:null}
+function parseSheet(rows){for(let i=0;i<Math.min(rows.length,15);i++){const m=rows[i]&&hmap(rows[i]);if(!m)continue;const mp=new Map();
+ for(let j=i+1;j<rows.length;j++){const r=rows[j];if(!r)continue;const nm=typeof r[m.n]==="string"?r[m.n].trim():"",p=numOf(r[m.p]),d=numOf(r[m.d]);
+  if(!nm||nm.startsWith("**")||p===null||d===null)continue;const k=norm(nm)+"|"+p;const o=mp.get(k);if(!o||d>o[2])mp.set(k,[nm,p,d])}
+ return[...mp.values()]}return null}
+function note(html,err){$("note").innerHTML=html?`<div class="note${err?" err":""}">${html}</div>`:""}
+function label(t){$("srcl").textContent=t;$("rs").hidden=DATA===BASE}
+function show(){$("fc").hidden=!EXC.size;$("fc").textContent="إلغاء الفلترة ("+EXC.size+")";chips();render1();render2()}
+let R1252=null;
+function fixMoj(s){if(!/[^\x00-\x7f]/.test(s)||/[\u0600-\u06ff]/.test(s))return s;
+  if(!R1252){R1252={};const d=new TextDecoder("windows-1252");for(let b=0;b<256;b++)R1252[d.decode(new Uint8Array([b]))]=b}
+  const a=[];for(const ch of s){const b=R1252[ch];if(b===undefined)return s;a.push(b)}
+  const r=new TextDecoder("windows-1256").decode(new Uint8Array(a));return /[\u0600-\u06ff]/.test(r)?r:s}
+function fp3Rows(txt){
+  const d=new DOMParser().parseFromString(txt,"application/xml");
+  if(d.getElementsByTagName("parsererror").length||!d.getElementsByTagName("preparedreport").length)throw new Error("تعذّرت قراءة ملف fp3. احفظ التقرير بصيغة XML أو صدّره إلى Excel.");
+  const dict={},dc=d.getElementsByTagName("dictionary")[0];if(dc)for(const c of dc.children)dict[c.tagName]=(c.getAttribute("name")||"").replace(/^.*\./,"");
+  const pos={};for(const m of d.getElementsByTagName("TfrxMemoView"))pos[m.getAttribute("Name")]={l:+m.getAttribute("Left")||0,w:+m.getAttribute("Width")||0};
+  const pg=d.getElementsByTagName("previewpages")[0];if(!pg)throw new Error("لم أجد صفحات التقرير في ملف fp3.");
+  const bands=[...pg.children].flatMap(p=>[...p.children]),hb=bands.find(b=>b.tagName==="b1"),db=bands.filter(b=>b.tagName==="b2");
+  if(!hb||!db.length)throw new Error("لم أجد جدول بيانات في ملف fp3.");
+  const hs=[...hb.children].map(m=>({t:(m.getAttribute("u")||"").replace(/\u0640/g,"").trim(),p:pos[dict[m.tagName]]})).filter(h=>h.t&&h.p&&h.p.w>0);
+  const tags=[];for(const b of db.slice(0,50))for(const m of b.children)if(!tags.includes(m.tagName))tags.push(m.tagName);
+  const cols=[];for(const t of tags){const p=pos[dict[t]];if(!p)continue;let best=null,bs=1e9;
+    for(const h of hs){const s=Math.abs(h.p.l-p.l)+Math.abs(h.p.w-p.w);if(s<bs){bs=s;best=h}}
+    if(best&&bs<=20&&!cols.some(x=>x.h===best.t))cols.push({t,h:best.t})}
+  const rows=[cols.map(c=>c.h)];
+  for(const b of db){const v={};for(const m of b.children)v[m.tagName]=m.getAttribute("u")||"";
+    rows.push(cols.map(c=>{const x=(v[c.t]||"").trim();if(!x||/^Field not found/i.test(x))return null;return isFinite(x)?Number(x):x}))}
+  return rows}
+function seenCols(rows){return(rows.slice(0,15).map(r=>(r||[]).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim())).sort((a,b)=>b.length-a.length)[0]||[]).join("، ")}
+async function readWb(f){
+  let buf=await f.arrayBuffer(),u=new Uint8Array(buf);
+  if(/\.fp3$/i.test(f.name)&&u[0]===31&&u[1]===139){if(typeof DecompressionStream==="undefined")throw new Error("ملف fp3 مضغوط وهذا المتصفح لا يدعم فكه. حدّث المتصفح.");buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();u=new Uint8Array(buf)}
+  const nn=f.name.replace(/\.[^.]+$/,"");
+  let head="";try{head=new TextDecoder("utf-8").decode(u.subarray(0,300))}catch(e){}
+  if(/\.fp3$/i.test(f.name)||/<preparedreport/i.test(head)){
+    if(!/<preparedreport/i.test(head))throw new Error("صيغة fp3 هذه غير نصية (XML) ولا يمكن قراءتها. احفظ التقرير بصيغة XML أو صدّره إلى Excel.");
+    const ws=XLSX.utils.aoa_to_sheet(fp3Rows(new TextDecoder("utf-8").decode(u).replace(/^\uFEFF/,"")));
+    return{SheetNames:[nn],Sheets:{[nn]:ws},single:1}}
+  if(/\.(csv|tsv|txt)$/i.test(f.name)){let s;try{s=new TextDecoder("utf-8",{fatal:true}).decode(u)}catch(e){s=new TextDecoder("windows-1256").decode(u)}return XLSX.read(s,{type:"string"})}
+  const wb=XLSX.read(buf,{type:"array",codepage:1256});
+  wb.SheetNames=wb.SheetNames.map(s=>{const n=fixMoj(s);if(n!==s&&!wb.Sheets[n]){wb.Sheets[n]=wb.Sheets[s];delete wb.Sheets[s];return n}return s});
+  for(const s of wb.SheetNames){const ws=wb.Sheets[s];for(const k in ws){if(k[0]==="!")continue;const c=ws[k];if(c&&c.t==="s"&&typeof c.v==="string"){const n=fixMoj(c.v);if(n!==c.v){c.v=n;if(c.w!=null)c.w=n}}}}
+  return wb}
+async function loadFile(f){note("<p>جاري قراءة الملف…</p>");
+ try{if(typeof XLSX==="undefined")throw new Error("تعذّر تحميل مكتبة قراءة Excel. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.");
+ const wb=await readWb(f),out={},sk=[];
+ for(const s of wb.SheetNames){const r=parseSheet(XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:null}));if(r&&r.length)out[s]=r;else sk.push(s)}
+ const ns=Object.keys(out).length;if(ns<2)throw new Error("لم أجد مخزنين على الأقل بأعمدة اسم الصنف والسعر والخصم. تأكد أن كل شيت له صف عناوين. لملف يحتوي مخزنًا واحدًا (xls أو fp3) استخدم «إضافة شيت».");
+ build(out);const tot=Object.values(out).reduce((a,v)=>a+v.length,0);
+ try{localStorage.setItem(SK,JSON.stringify({name:f.name,data:out}))}catch(e){}
+ label(f.name);show();
+ note(`<p><b>تم تحميل ${ns} مخزن و${tot} صنف.</b></p>`+(sk.length?`<p>شيتات لم تُقرأ (بدون أعمدة صنف/سعر/خصم): ${sk.map(esc).join("، ")}</p>`:""))}
+ catch(e){note("<p>"+esc(e.message||String(e))+"</p>",1)}}
+async function addFile(fs){note("<p>جاري قراءة الملفات…</p>");
+ try{if(typeof XLSX==="undefined")throw new Error("تعذّر تحميل مكتبة قراءة Excel. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.");
+ const nd=Object.assign({},DATA),rep=[],sk=[],add=[],bad=[];
+ for(const f of fs){try{
+  const wb=await readWb(f),got={},sk1=[];let seen="";
+  for(const s of wb.SheetNames){const rw=XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:null}),r=parseSheet(rw);if(r&&r.length)got[s]=r;else{sk1.push(s);if(!seen)seen=seenCols(rw)}}
+  let names=Object.keys(got);if(!names.length)throw new Error("لم أجد أعمدة اسم الصنف والسعر والخصم."+(seen?" الأعمدة الموجودة: "+seen:""));
+  if(names.length===1&&(wb.single||/^(sheet|ورقة)\s*\d*$/i.test(names[0]))){const nn=f.name.replace(/\.[^.]+$/,"");if(nn!==names[0]){got[nn]=got[names[0]];delete got[names[0]]}names=[nn]}
+  for(const s of names){if(nd[s])rep.push(s);nd[s]=got[s];add.push(s)}
+  sk.push(...sk1)}catch(e){bad.push(f.name+": "+(e.message||String(e)))}}
+ if(!add.length)throw new Error(bad.join(" | ")||"لم تتم إضافة أي شيت.");
+ build(nd);cur=add[0];
+ const nm=$("srcl").textContent.replace(/ \+ .*$/,"")+" + إضافات";
+ try{localStorage.setItem(SK,JSON.stringify({name:nm,data:nd}))}catch(e){}
+ label(nm);show();
+ note(`<p><b>تمت إضافة ${add.length} مخزن: ${add.map(esc).join("، ")}</b></p>`+(rep.length?`<p>استُبدلت بيانات مخزن موجود بنفس الاسم: ${rep.map(esc).join("، ")}</p>`:"")+(sk.length?`<p>شيتات لم تُقرأ: ${sk.map(esc).join("، ")}</p>`:"")+(bad.length?`<p>ملفات لم تُقرأ:<br>${bad.map(esc).join("<br>")}</p>`:""));scrollTo(0,0)}
+ catch(e){note("<p>"+esc(e.message||String(e))+"</p>",1)}}
+function filterNames(rows){const isN=h=>typeof h==="string"&&/صنف|منتج|اسم|name|item|product/i.test(h.replace(/\u0640/g,""))&&!/كود|رقم|code|مخزن|سعر|خصم/i.test(h);
+ let col=-1,start=0;for(let i=0;i<Math.min(rows.length,15)&&col<0;i++){const c=(rows[i]||[]).findIndex(isN);if(c>=0){col=c;start=i+1}}
+ if(col<0){const n=[];for(const r of rows)(r||[]).forEach((v,i)=>{if(typeof v==="string"&&/[a-z\u0621-\u064a]/i.test(v))n[i]=(n[i]||0)+1});let best=0;n.forEach((v,i)=>{if(v>best){best=v;col=i}})}
+ return col<0?[]:rows.slice(start).map(r=>r&&r[col]).filter(v=>typeof v==="string"&&fk(v))}
+async function addFilter(fs){note("<p>جاري الفلترة…</p>");
+ try{if(typeof XLSX==="undefined")throw new Error("تعذّر تحميل مكتبة قراءة Excel. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.");
+ const next=new Set(EXC),bad=[];
+ for(const f of fs){try{const wb=await readWb(f);let n=0;for(const s of wb.SheetNames)for(const v of filterNames(XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:null}))){next.add(v.trim());n++}
+  if(!n)throw new Error("لم أجد أسماء أصناف.")}catch(e){bad.push(f.name+": "+(e.message||String(e)))}}
+ if(bad.length===fs.length)throw new Error(bad.join(" | "));
+ EXC=next;let kept=true;try{localStorage.setItem(XK,JSON.stringify([...EXC]))}catch(e){kept=false}
+ refilter();note(`<p><b>تمت الفلترة: حُذف ${DEL} سجل من كل المخازن.</b></p><details><summary>عرض الأسماء المحذوفة</summary>${[...GONE].map(esc).join("<br>")}</details>`+(kept?"":"<p>تعذّر حفظ قائمة الفلترة على الجهاز، وستضيع عند إغلاق التطبيق.</p>")+(bad.length?`<p>ملفات لم تُقرأ: ${bad.map(esc).join("<br>")}</p>`:""));scrollTo(0,0)}
+ catch(e){note("<p>"+esc(e.message||String(e))+"</p>",1)}}
+function refilter(){const c=cur;build(DATA);if(stores.includes(c))cur=c;show()}
+$("fb").onclick=()=>$("ff").click();
+$("ff").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)addFilter(fs)};
+$("fc").onclick=()=>{if(!confirm("إلغاء الفلترة وإرجاع الأصناف المحذوفة؟"))return;EXC=new Set();try{localStorage.removeItem(XK)}catch(e){}refilter();note("<p>تم إلغاء الفلترة.</p>")};
+let DL=null;
+function saveBlob(bl,fn){const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}
+const CL="ABCDEFG",NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function cellX(r,c,v,s){const ref=CL[c]+r;if(v===""||v==null)return `<c r="${ref}" s="${s}"/>`;if(typeof v==="number"&&isFinite(v))return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;return `<c r="${ref}" s="${s}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`}
+function sheetX(rows,tab,wid,filt){let x=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetPr><tabColor rgb="FF${tab}"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${wid.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>`;
+ rows.forEach((r,i)=>{x+=`<row r="${i+1}"${i?"":' ht="34" customHeight="1"'}>`+r.map((c,j)=>cellX(i+1,j,c[0],c[1])).join("")+"</row>"});
+ return x+"</sheetData>"+(filt?`<autoFilter ref="A1:${CL[wid.length-1]}${rows.length}"/>`:"")+"</worksheet>"}
+function stylesX(){const al=(h)=>`<alignment ${h?'horizontal="center" ':''}vertical="center" wrapText="1"/>`;
+ const xf=(f,l,bd,h)=>`<xf numFmtId="0" fontId="${f}" fillId="${l}" borderId="${bd}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al(h)}</xf>`;
+ const fn=(c,b)=>`<font>${b?"<b/>":""}<sz val="11"/><color rgb="FF${c}"/><name val="Calibri"/></font>`;
+ const fl=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+ const L=n=>`<${n} style="thin"><color rgb="FFD0D7D4"/></${n}>`;
+ const xfs=[xf(0,0,0,0),xf(1,2,1,1),xf(0,0,1,0),xf(0,0,1,1),xf(2,3,1,1),xf(0,5,1,1),xf(3,4,1,0),xf(3,4,1,1),xf(0,6,1,0),xf(0,6,1,1),xf(4,0,1,0),xf(4,0,1,1),xf(4,6,1,1),xf(0,7,1,1)];
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="5">${fn("000000")+fn("FFFFFF",1)+fn("1E6B3A",1)+fn("7F7F7F")+fn("14231F",1)}</fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fl("1F4E78")+fl("E2EFDA")+fl("F2F2F2")+fl("FFF2CC")+fl("F3F7F6")+fl("DDEBF7")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${L("left")+L("right")+L("top")+L("bottom")}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}
+function genFiles(){const H=t=>[t,1],TABS=["2E7D32","C77700","7B1FA2","00838F","C62828","5D4037","455A64","1F4E78"],used=new Set(),sheets=[];
+ const sum=[["المخزن","عدد الأصناف","أعلى أو يساوي (موجود في مخازن أخرى)","منها أعلى فعلاً","غير موجود في باقي المخازن"].map(H)];
+ stores.forEach((s,k)=>{cache[s]=cache[s]||rows(s);const r=cache[s],a=[["الصنف","السعر","خصم المخزن","أعلى خصم في باقي المخازن","الفرق","المخزن الأقرب / الأعلى بعده","عدد المخازن الأخرى الموجود فيها"].map(H)];
+  r.forEach((x,i)=>{const b=i%2;a.push(x.u?[[x.e.n,6],[x.e.p,7],[x.d,7],["",6],["",6],["غير موجود في باقي المخازن",6],[0,7]]:[[x.e.n,b?8:2],[x.e.p,b?9:3],[x.d,b?12:11],[x.best,b?9:3],[x.diff,x.diff>0?4:5],[x.o.filter(y=>y[1]===x.best).map(y=>y[0]).join("، "),b?8:2],[x.o.length,b?9:3]])});
+  const m=r.filter(x=>!x.u);sum.push([[s,10],[DATA[s].length-(REM[s]||0),13],[m.length,13],[m.filter(x=>x.diff>0).length,13],[r.length-m.length,13]]);
+  let nm=s.replace(/[\[\]:*?\/\\]/g,"_").slice(0,31),i=2;while(used.has(nm.toLowerCase()))nm=nm.slice(0,28)+"_"+i++;used.add(nm.toLowerCase());
+  sheets.push([nm,sheetX(a,TABS[k%7],[45,10,12,16,10,26,16],1)])});
+ sheets.unshift(["ملخص",sheetX(sum,"1F4E78",[18,12,24,14,20],0)]);
+ const f={};sheets.forEach((s,i)=>f[`xl/worksheets/sheet${i+1}.xml`]=s[1]);
+ f["[Content_Types].xml"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
+ f["_rels/.rels"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+ f["xl/workbook.xml"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`;
+ f["xl/_rels/workbook.xml.rels"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+ f["xl/styles.xml"]=stylesX();return f}
+function exportXlsx(){
+ try{if(typeof JSZip==="undefined")throw new Error("تعذّر تحميل مكتبة الضغط. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.");
+  if(!stores.length)throw new Error("لا توجد بيانات للتصدير.");
+ const f=genFiles(),z=new JSZip();for(const k in f)z.file(k,f[k]);
+ z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})
+   .then(bl=>saveBlob(bl,"خصومات_المخازن_"+new Date().toISOString().slice(0,10)+".xlsx"))
+  .then(()=>note("<p><b>تم تجهيز ملف Excel ملوّن بـ "+stores.length+" مخزن + شيت ملخص.</b></p>"))
+  .catch(e=>{if(e&&e.code==="declined")note("");else note("<p>"+esc(e&&e.code==="host_unavailable"?"هذا التطبيق لا يستطيع حفظ الملفات هنا. افتح الرابط من متصفح الموبايل أو الكمبيوتر.":(e&&e.message)||"تعذّر حفظ الملف")+"</p>",1)})}
+ catch(e){note("<p>"+esc(e.message||String(e))+"</p>",1)}}
+$("ex").onclick=exportXlsx;
+function ixList(){const q=norm($("ixq").value);let h="";stores.forEach((s,i)=>{if(q&&!norm(s).includes(q))return;h+=`<button data-i="${i}" class="${s===cur?"on":""}"><span>${esc(s)}</span><small>${DATA[s].length} صنف</small></button>`});$("ixl").innerHTML=h||`<div class="empty">لا يوجد مخزن بهذا الاسم.</div>`}
+function ixOpen(v){$("ixs").hidden=!v;document.body.style.overflow=v?"hidden":"";if(v){$("ixq").value="";ixList();const a=$("ixl").querySelector(".on");if(a)a.scrollIntoView({block:"center"})}}
+function goStore(s){cur=s;shown=100;open1=null;tab(1);chips();render1();scrollTo(0,0);const a=document.querySelector(".chips .on");if(a)a.scrollIntoView({inline:"center",block:"nearest"})}
+$("ix").onclick=()=>ixOpen(true);$("ixc").onclick=()=>ixOpen(false);$("ixb").onclick=()=>ixOpen(false);$("ixq").oninput=ixList;
+$("ixl").onclick=e=>{const b=e.target.closest("button");if(!b)return;ixOpen(false);goStore(stores[+b.dataset.i])};
+$("pv").onclick=()=>stores.length&&goStore(stores[(stores.indexOf(cur)-1+stores.length)%stores.length]);
+$("nx").onclick=()=>stores.length&&goStore(stores[(stores.indexOf(cur)+1)%stores.length]);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")ixOpen(false)});
+let Z=1;try{const z=parseFloat(localStorage.getItem("disc_z"));if(z>=0.5&&z<=1.6)Z=z}catch(e){}
+function setZ(z){Z=Math.round(Math.min(1.6,Math.max(0.5,z))*10)/10;document.querySelector("main").style.zoom=Z;$("fl").textContent=Math.round(Z*100)+"%";$("fm").disabled=Z<=0.5;$("fp").disabled=Z>=1.6;try{localStorage.setItem("disc_z",Z)}catch(e){}}
+$("fm").onclick=()=>setZ(Z-0.1);$("fp").onclick=()=>setZ(Z+0.1);setZ(Z);
+let NR=false;try{NR=localStorage.getItem("disc_near")==="1"}catch(e){}
+function setNR(v){NR=v;document.body.classList.toggle("near",v);$("dp").textContent=v?"الخصم: قريب":"الخصم: بعيد";try{localStorage.setItem("disc_near",v?"1":"0")}catch(e){}}
+$("dp").onclick=()=>setNR(!NR);setNR(NR);
+$("ad").onclick=()=>$("fa").click();
+$("fa").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)addFile(fs)};
+$("up").onclick=()=>$("fi").click();
+$("fi").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)loadFile(f)};
+$("rs").onclick=()=>{if(!confirm("مسح كل البيانات المحفوظة؟"))return;try{localStorage.removeItem(SK);localStorage.removeItem(XK)}catch(e){}EXC=new Set();build(BASE);label("لا توجد بيانات");show();welcome()};
+let saved=null;try{saved=JSON.parse(localStorage.getItem(SK))}catch(e){}
+if(saved&&saved.data&&Object.keys(saved.data).length){build(saved.data);label(saved.name)}else{build(BASE);label("لا توجد بيانات")}
+function welcome(){note("<p><b>التطبيق فارغ.</b></p><p>اضغط «تغيير الملف» لرفع ملف Excel (كل شيت = مخزن، وبه أعمدة اسم الصنف والسعر والخصم). تُحفظ البيانات على جهازك فقط.</p>")}
+show();if(!stores.length)welcome();
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
